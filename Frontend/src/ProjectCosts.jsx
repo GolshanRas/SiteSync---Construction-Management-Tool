@@ -1,7 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const API = "http://localhost:5000";
 const CATEGORIES = ["Labour", "Materials", "Equipment", "Travel", "Other"];
 
 const money = (cents) =>
@@ -47,7 +46,7 @@ function ProjectCosts({ project, user }) {
 
   const request = useCallback(
     async (path, options = {}) => {
-      const response = await fetch(`${API}${path}`, {
+      const response = await fetch(path, {
         ...options,
         headers: {
           "X-User-Role": user.role,

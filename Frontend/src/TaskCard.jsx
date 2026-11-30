@@ -29,7 +29,7 @@ function TaskCard({ task, user, canManage, onTaskUpdated, onProgressSaved }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/tasks/${task.id}`,
+        `/api/tasks/${task.id}`,
         {
           method: "PUT",
           headers: {

@@ -31,7 +31,7 @@ function Requests({ user }) {
       setError("");
 
       try {
-        const response = await fetch("http://localhost:5000/api/projects", {
+        const response = await fetch("/api/projects", {
           headers: { "X-User-Role": user.role },
         });
         const data = await response.json();
@@ -76,7 +76,7 @@ function Requests({ user }) {
 
       try {
         const response = await fetch(
-          `http://localhost:5000/api/requests?project_id=${encodeURIComponent(projectId)}`,
+          `/api/requests?project_id=${encodeURIComponent(projectId)}`,
           { headers: { "X-User-Role": user.role } }
         );
         const data = await response.json();
@@ -113,7 +113,7 @@ function Requests({ user }) {
     setSubmitting(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/requests", {
+      const response = await fetch("/api/requests", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -148,7 +148,7 @@ function Requests({ user }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/requests/${requestId}/status`,
+        `/api/requests/${requestId}/status`,
         {
           method: "PUT",
           headers: {
@@ -177,7 +177,7 @@ function Requests({ user }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/requests/${requestId}`,
+        `/api/requests/${requestId}`,
         {
           method: "DELETE",
           headers: { "X-User-Role": user.role },

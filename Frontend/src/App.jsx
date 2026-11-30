@@ -20,7 +20,7 @@ function App() {
   });
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/test")
+    fetch("/api/test")
       .then((response) => response.json())
       .then((data) => {
         setMessage(data.message);
@@ -90,7 +90,7 @@ function App() {
         </div>
       </nav>
 
-      <p className="backend-status">{message}</p>
+      {/* <p className="backend-status">{message}</p> */}
 
       {page === "dashboard" && (
         <Dashboard user={user} setPage={setPage} />

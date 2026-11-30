@@ -15,7 +15,7 @@ function Dashboard({ user, setPage }) {
 
       try {
         // 1. Fetch Projects (Available to all roles with VIEW_PROJECT permission)
-        const projectsRes = await fetch("http://localhost:5000/api/projects", {
+        const projectsRes = await fetch("/api/projects", {
           headers: {
             "Content-Type": "application/json",
             "X-User-Role": user?.role || "",
@@ -30,7 +30,7 @@ function Dashboard({ user, setPage }) {
         // 2. Fetch Accounts Count if caller is Admin
         let accountsTotal = null;
         if (user?.role === "Admin") {
-          const accountsRes = await fetch("http://localhost:5000/api/accounts", {
+          const accountsRes = await fetch("/api/accounts", {
             headers: {
               "Content-Type": "application/json",
               "X-User-Role": user?.role || "",

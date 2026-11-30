@@ -35,7 +35,7 @@ function Login({ onLogin }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/login`,
+        `/api/login`,
         {
           method: "POST",
           headers: {
@@ -66,7 +66,7 @@ function Login({ onLogin }) {
       setLoading(true);
 
       try {
-        const response = await fetch("http://localhost:5000/api/register-admin", {
+        const response = await fetch("/api/register-admin", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

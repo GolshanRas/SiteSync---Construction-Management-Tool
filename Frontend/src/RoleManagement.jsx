@@ -11,7 +11,7 @@ function RoleManagement({user}) {
   const [accountToDelete, setAccountToDelete] = useState(null);
 
   const fetchAccounts = useCallback(async () => {
-    const response = await fetch("http://localhost:5000/api/accounts", {
+    const response = await fetch("/api/accounts", {
       method: "GET",
       headers: {
         Authorization: `Bearer ${user.session_token}`,
@@ -71,7 +71,7 @@ function RoleManagement({user}) {
     setCreating(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/register", {
+      const response = await fetch("/api/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -107,7 +107,7 @@ function RoleManagement({user}) {
   const updateRole = async (accountId, newRole) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/accounts/${accountId}/role`,
+        `/api/accounts/${accountId}/role`,
         {
           method: "PUT",
 
@@ -144,7 +144,7 @@ function RoleManagement({user}) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/accounts/${accountId}`,
+        `/api/accounts/${accountId}`,
         {
           method: "DELETE",
 

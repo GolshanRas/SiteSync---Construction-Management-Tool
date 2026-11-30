@@ -37,7 +37,7 @@ function ProjectDetail({ project, user, onBack }) {
     setShowForm(false);
     setActiveTab("overview");
 
-    fetch(`http://localhost:5000/api/projects/${project.id}/tasks`, {
+    fetch(`/api/projects/${project.id}/tasks`, {
       headers: {
         "X-User-Role": user.role,
       },

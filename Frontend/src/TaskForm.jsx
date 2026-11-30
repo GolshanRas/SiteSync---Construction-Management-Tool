@@ -31,7 +31,7 @@ function TaskForm({ project, task, user, onSaved, onCancel }) {
   useEffect(() => {
     let ignore = false;
 
-    fetch("http://localhost:5000/api/assignees", {
+    fetch("/api/assignees", {
       headers: {
         "X-User-Role": user.role,
       },
@@ -112,8 +112,8 @@ function TaskForm({ project, task, user, onSaved, onCancel }) {
     try {
       const response = await fetch(
         isEdit
-          ? `http://localhost:5000/api/tasks/${task.id}`
-          : `http://localhost:5000/api/projects/${project.id}/tasks`,
+          ? `/api/tasks/${task.id}`
+          : `/api/projects/${project.id}/tasks`,
         {
           method: isEdit ? "PUT" : "POST",
           headers: {

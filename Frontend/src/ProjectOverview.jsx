@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 
-const API = "http://localhost:5000";
 const CATEGORIES = ["Materials", "Labour", "Equipment", "Travel", "Other"];
 
 const STATUS_COLORS = {
@@ -41,8 +40,8 @@ function ProjectOverview({ project, tasks, user, onOpenTasks, onOpenCosts }) {
     const headers = { "X-User-Role": user.role };
 
     async function getJSON(path) {
-      const response = await fetch(`${API}${path}`, { headers });
-      const data = await response.json();
+    const response = await fetch(path, { headers });
+    const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load costs.");
