@@ -8,6 +8,7 @@ function RoleManagement({user}) {
   const [role, setRole] = useState("Worker");
   const [password, setPassword] = useState("");
   const [creating, setCreating] = useState(false);
+  const [accountToDelete, setAccountToDelete] = useState(null);
 
   const fetchAccounts = useCallback(async () => {
     const response = await fetch("http://localhost:5000/api/accounts", {
@@ -135,6 +136,38 @@ function RoleManagement({user}) {
     }
   };
 
+  const deleteAccount = async (accountId) => {
+
+    // if (!window.confirm("Are you sure you want to delete this account?")) {
+    //   return;
+    // }
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/accounts/${accountId}`,
+        {
+          method: "DELETE",
+
+          headers: {
+            Authorization: `Bearer ${user.session_token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage("Account deleted successfully!");
+        await getAccounts();
+      } else {
+        setMessage(data.message || "Could not delete account.");
+      }
+
+    } catch (error) {
+      console.error(error);
+      setMessage("Could not connect to the server.");
+    }
+  };
   return (
     <div className="page">
 
@@ -202,6 +235,7 @@ function RoleManagement({user}) {
           <span>Name</span>
           <span>Current Role</span>
           <span>Change Role</span>
+          <span>Remove User</span>
         </div>
 
         {accounts.map((account) => (
@@ -242,10 +276,56 @@ function RoleManagement({user}) {
                 Worker
               </option>
             </select>
+            <button
+              type="button"
+              className="delete-account-btn"
+              onClick={() => setAccountToDelete(account)}
+              disabled={account.id === user.id}
+            >
+              Delete
+            </button>
           </div>
         ))}
 
       </div>
+    {accountToDelete && (
+      <div className="delete-modal-overlay">
+          <div className="delete-modal">
+
+              <h2>Delete User</h2>
+
+              <p>
+                  Are you sure you want to delete{" "}
+                  <strong>
+                      {accountToDelete.firstname}{" "}
+                      {accountToDelete.lastname}
+                  </strong>?
+              </p>
+
+              <p>This action cannot be undone.</p>
+
+              <div className="delete-modal-actions">
+                  <button
+                      className="action-button secondary"
+                      onClick={() => setAccountToDelete(null)}
+                  >
+                      Cancel
+                  </button>
+
+                  <button
+                      className="delete-account-btn"
+                      onClick={() => {
+                          deleteAccount(accountToDelete.id);
+                          setAccountToDelete(null);
+                      }}
+                  >
+                      Delete User
+                  </button>
+              </div>
+
+          </div>
+    </div>
+)}
 
     </div>
   );

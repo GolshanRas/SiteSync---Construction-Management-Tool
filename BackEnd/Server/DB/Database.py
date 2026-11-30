@@ -210,6 +210,28 @@ class Database:
         con.commit()
         con.close()
 
+    def deleteAccount(self, account_id):
+        con = self.getConnection()
+
+        try:
+            query = con.cursor()
+
+            query.execute("""
+                DELETE FROM TaskAssignment
+                WHERE account_id = ?
+            """, (account_id,))
+
+            query.execute("""
+                DELETE FROM Account
+                WHERE id = ?
+            """, (account_id,))
+
+            con.commit()
+
+            return query.rowcount > 0
+
+        finally:
+            con.close()
 
     def accountExists(self, lastname, firstname):
         con = self.getConnection()

@@ -1,8 +1,9 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, g
 from flask_cors import CORS
 from DB.Database import Database
 import sys
 from pathlib import Path
+import sqlite3
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
@@ -65,11 +66,14 @@ def require_account_admin(func):
             )
         except (BadSignature, TypeError, ValueError):
             return jsonify({"message": "Unauthorized: Please log in again."}), 401
-
+        
         if db.getAccountRole(account_id) != Roles.ADMIN.value:
             return jsonify({"message": "Access denied: Admin role required."}), 403
 
+        g.account_id = account_id
+
         return func(*args, **kwargs)
+        
     return wrapper
 
 
@@ -321,6 +325,29 @@ def update_role(account_id):
         "message": "Role updated successfully!"
     })
 
+@app.route("/api/accounts/<int:account_id>", methods=["DELETE"])
+@require_account_admin
+def delete_account(account_id):
+
+    if account_id == g.account_id:
+        return jsonify({
+            "message": "You cannot delete your own account."
+        }), 403
+
+    try:
+        if not db.deleteAccount(account_id):
+            return jsonify({
+                "message": "Account not found."
+            }), 404
+
+    except sqlite3.IntegrityError:
+        return jsonify({
+            "message": "Account could not be deleted because it has related records."
+        }), 409
+
+    return jsonify({
+        "message": "Account deleted successfully!"
+    }), 200
 
 @app.route("/api/assignees", methods=["GET"])
 @require_permission(PermissionForTasks.MANAGE_TASKS)
