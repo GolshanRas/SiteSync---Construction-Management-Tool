@@ -14,7 +14,8 @@ function RoleManagement({user}) {
     const response = await fetch("/api/accounts", {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${user.session_token}`,
+        "X-User-Role": user.role,
+        "X-User-Id": String(user.id),
       },
     });
 
@@ -25,7 +26,7 @@ function RoleManagement({user}) {
     }
 
     return data;
-  }, [user.session_token]);
+  }, [user.role, user.id]);
 
   const getAccounts = async () => {
     try {
@@ -75,7 +76,8 @@ function RoleManagement({user}) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${user.session_token}`,
+          "X-User-Role": user.role,
+          "X-User-Id": String(user.id),
         },
         body: JSON.stringify({ firstname, lastname, role, password }),
       });
@@ -113,8 +115,8 @@ function RoleManagement({user}) {
 
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${user.session_token}`,
-          },
+            "X-User-Role": user.role,
+            "X-User-Id": String(user.id),          },
 
           body: JSON.stringify({
             role: newRole,
@@ -149,7 +151,8 @@ function RoleManagement({user}) {
           method: "DELETE",
 
           headers: {
-            Authorization: `Bearer ${user.session_token}`,
+            "X-User-Role": user.role,
+            "X-User-Id": String(user.id),
           },
         }
       );
@@ -179,12 +182,19 @@ function RoleManagement({user}) {
       </div>
 
       {message && (
-        <div className="manage-message" role="status">
+        <div
+          className={
+            message.includes("successfully")
+              ? "message-success"
+              : "message-error"
+          }
+          role="status"
+        >
           {message}
         </div>
       )}
 
-      <form onSubmit={createAccount} className="project-form">
+      <form onSubmit={createAccount} className="project-form create-account-form">
         <h2>Create Account</h2>
         <label htmlFor="account-firstname">First Name</label>
         <input

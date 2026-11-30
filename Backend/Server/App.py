@@ -145,7 +145,7 @@ def test():
 
 @app.route("/api/accounts", methods=["POST"])
 @app.route("/api/register", methods=["POST"])
-@require_account_admin
+@require_permission(PermissionForTasks.MANAGE_ACCOUNTS)
 def register():
     data = request.get_json(silent=True) or {}
 
@@ -283,7 +283,7 @@ def get_projects():
     return jsonify(project_list)
 
 @app.route("/api/accounts", methods=["GET"])
-@require_account_admin
+@require_permission(PermissionForTasks.MANAGE_ACCOUNTS)
 def get_accounts():
     accounts = db.getAccounts()
 
@@ -301,7 +301,7 @@ def get_accounts():
 
 
 @app.route("/api/accounts/<int:account_id>/role", methods=["PUT"])
-@require_account_admin
+@require_permission(PermissionForTasks.MANAGE_ACCOUNTS)
 def update_role(account_id):
     data = request.get_json()
 
@@ -326,10 +326,10 @@ def update_role(account_id):
     })
 
 @app.route("/api/accounts/<int:account_id>", methods=["DELETE"])
-@require_account_admin
+@require_permission(PermissionForTasks.MANAGE_ACCOUNTS)
 def delete_account(account_id):
 
-    if account_id == g.account_id:
+    if str(account_id) == request.headers.get("X-User-Id"):
         return jsonify({
             "message": "You cannot delete your own account."
         }), 403
@@ -628,6 +628,13 @@ def update_task(task_id):
 
     return jsonify(db.getTask(task_id))
 
+@app.route("/api/tasks/<int:task_id>", methods=["DELETE"])
+@require_permission(PermissionForTasks.MANAGE_TASKS)
+def delete_task(task_id):
+    if not db.deleteTask(task_id):
+        return jsonify({"message": "Task not found."}), 404
+
+    return jsonify({"message": "Task deleted successfully!"}), 200
 
 EXPENSE_CATEGORIES = {
     "Labour",

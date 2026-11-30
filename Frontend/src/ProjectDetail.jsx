@@ -96,6 +96,14 @@ function ProjectDetail({ project, user, onBack }) {
     setNotice("Task updated successfully!");
   };
 
+  const handleTaskDeleted = (taskId) => {
+    setTasks((current) =>
+      current.filter((task) => task.id !== taskId)
+    );
+
+    setNotice("Task deleted successfully!");
+  };
+
   // ---------- TASK STATISTICS ----------
 
   const totalTasks = tasks.length;
@@ -604,6 +612,8 @@ function ProjectDetail({ project, user, onBack }) {
                   user={user}
                   canManage={canManage}
                   onTaskUpdated={handleTaskUpdated}
+                  onTaskDeleted={handleTaskDeleted}
+
                 />
               ))}
 

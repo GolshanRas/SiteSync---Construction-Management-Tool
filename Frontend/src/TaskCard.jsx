@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import TaskForm from "./TaskForm";
 
-function TaskCard({ task, user, canManage, onTaskUpdated, onProgressSaved }) {
+function TaskCard({ task, user, canManage, onTaskUpdated, onProgressSaved, onTaskDeleted }) {
   const [editing, setEditing] = useState(false);
   // What has been typed in the quick progress box (null = nothing typed yet)
   // const [draft, setDraft] = useState(null);
@@ -70,6 +70,7 @@ function TaskCard({ task, user, canManage, onTaskUpdated, onProgressSaved }) {
         user={user}
         onSaved={handleSaved}
         onCancel={() => setEditing(false)}
+        onTaskDeleted={onTaskDeleted}
       />
     );
   }

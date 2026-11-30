@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 // One form for both jobs:
 //   - creating a task: pass `project` (no `task`)
 //   - editing a task:  pass `task`
-function TaskForm({ project, task, user, onSaved, onCancel }) {
+function TaskForm({ project, task, user, onSaved, onCancel, onTaskDeleted}) {
   const isEdit = Boolean(task);
 
   const [name, setName] = useState(task ? task.name : "");
@@ -12,7 +12,6 @@ function TaskForm({ project, task, user, onSaved, onCancel }) {
   const [startDate, setStartDate] = useState(task ? task.start_date || "" : "");
   const [status, setStatus] = useState(task ? task.status || "Not Started" : "Not Started");
   const [priority, setPriority] = useState(task ? task.priority || "Standard" : "Standard");
-  // const [progress, setProgress] = useState(task ? String(task.progress) : "0");
   const [selected, setSelected] = useState(
     task
       ? [...(task.workers || []), ...(task.supervisors || []), ...(task.project_managers || [])].map((person) => person.id)
@@ -23,6 +22,8 @@ function TaskForm({ project, task, user, onSaved, onCancel }) {
   const [peopleError, setPeopleError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Unique ids, in case several forms are open at once
   const idPrefix = isEdit ? `edit-${task.id}` : "new-task";
@@ -139,6 +140,34 @@ function TaskForm({ project, task, user, onSaved, onCancel }) {
       setMessage("Could not connect to the server.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const deleteTask = async () => {
+    setMessage("");
+    setDeleting(true);
+
+    try {
+      const response = await fetch(`/api/tasks/${task.id}`, {
+        method: "DELETE",
+        headers: {
+          "X-User-Role": user.role,
+        },
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setConfirmDelete(false);
+        onTaskDeleted(task.id);
+      } else {
+        setMessage(data.message || "Could not delete task.");
+      }
+    } catch (error) {
+      console.error(error);
+      setMessage("Could not connect to the server.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -303,9 +332,62 @@ function TaskForm({ project, task, user, onSaved, onCancel }) {
           >
             Cancel
           </button>
+          {isEdit && (
+            <button
+              type="button"
+              className="delete-task-btn"
+              onClick={() => {
+                setMessage("");
+                setConfirmDelete(true);
+              }}
+              disabled={saving || deleting}
+            >
+              Delete Task
+            </button>
+          )}
         </div>
 
       </form>
+      {confirmDelete && (
+        <div className="delete-modal-overlay">
+          <div className="delete-modal">
+
+            <h2>Delete Task</h2>
+
+            <p>
+              Are you sure you want to delete{" "}
+              <strong>{task.name}</strong>?
+            </p>
+
+            <p>This action cannot be undone.</p>
+
+            {message && (
+              <div className="message-error">{message}</div>
+            )}
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="action-button secondary"
+                onClick={() => setConfirmDelete(false)}
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-account-btn"
+                onClick={deleteTask}
+                disabled={deleting}
+              >
+                {deleting ? "Deleting..." : "Delete Task"}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
     </div>
   );
 }

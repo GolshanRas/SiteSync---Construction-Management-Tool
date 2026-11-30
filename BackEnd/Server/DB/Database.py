@@ -1,5 +1,6 @@
 import sqlite3
 import os
+import secrets
 
 class Database:
 
@@ -120,20 +121,35 @@ class Database:
 
     def addAccount(self, lastname: str, firstname: str, role: str, password: str):
         con = self.getConnection()
-        query = con.cursor()
 
-        query.execute(
-            """
-            INSERT INTO Account (lastname, firstname, role, password)
-            VALUES (?, ?, ?, ?)
-            """,
-            (lastname, firstname, role, password)
-        )
+        try:
+            query = con.cursor()
+            query.execute("BEGIN IMMEDIATE")
 
-        account_id = query.lastrowid
-        con.commit()
-        con.close()
-        return account_id
+            while True:
+                account_id = secrets.randbelow(90000000) + 10000000
+
+                query.execute(
+                    "SELECT 1 FROM Account WHERE id = ?",
+                    (account_id,)
+                )
+
+                if query.fetchone() is None:
+                    break
+
+            query.execute(
+                """
+                INSERT INTO Account (id, lastname, firstname, role, password)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (account_id, lastname, firstname, role, password)
+            )
+
+            con.commit()
+            return account_id
+
+        finally:
+            con.close()
 
 
     def addProject(self, name, description, location, start_date, end_date):
@@ -388,6 +404,28 @@ class Database:
                 tasks[task_id]["workers"].append(person)
 
         return list(tasks.values())
+
+    def deleteTask(self, task_id):
+        con = self.getConnection()
+
+        try:
+            query = con.cursor()
+
+            query.execute(
+                "DELETE FROM TaskAssignment WHERE task_id = ?",
+                (task_id,)
+            )
+
+            query.execute(
+                "DELETE FROM Task WHERE id = ?",
+                (task_id,)
+            )
+
+            con.commit()
+            return query.rowcount > 0
+
+        finally:
+            con.close()
 
     def getTask(self, task_id):
         con = self.getConnection()
