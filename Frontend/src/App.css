@@ -362,13 +362,9 @@ body {
 .role-table-header,
 .role-table-row {
   display: grid;
-
-  grid-template-columns: 2fr 1.5fr 1.5fr 90px;
-
+  grid-template-columns: 100px 2fr 1.5fr 1.5fr 90px;
   align-items: center;
-
   gap: 15px;
-
   padding: 16px 20px;
 }
 
@@ -424,6 +420,12 @@ body {
   font-size: 14px;
 
   cursor: pointer;
+}
+
+.account-id {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
 }
 
 .delete-account-btn {

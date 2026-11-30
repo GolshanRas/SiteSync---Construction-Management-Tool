@@ -242,6 +242,7 @@ function RoleManagement({user}) {
       <div className="role-table">
 
         <div className="role-table-header">
+          <span>ID</span>
           <span>Name</span>
           <span>Current Role</span>
           <span>Change Role</span>
@@ -252,7 +253,10 @@ function RoleManagement({user}) {
           <div
             className="role-table-row"
             key={account.id}
-          >
+          > 
+            <span className="account-id">
+              {account.id}
+            </span>
             <span>
               {account.firstname} {account.lastname}
             </span>
