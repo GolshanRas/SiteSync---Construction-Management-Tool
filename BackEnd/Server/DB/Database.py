@@ -807,6 +807,9 @@ class Database:
 
     def isProjectMember(self, project_id, account_id):
         con = self.getConnection()
+        self.ensureProjectMemberTable(con)
+        con.commit()
+
         row = con.execute("""
             SELECT 1
             FROM ProjectMember
@@ -817,6 +820,9 @@ class Database:
 
     def getProjectMembers(self, project_id):
         con = self.getConnection()
+        self.ensureProjectMemberTable(con)
+        con.commit()
+
         rows = con.execute("""
             SELECT a.id, a.firstname, a.lastname, a.role
             FROM ProjectMember pm
@@ -832,6 +838,8 @@ class Database:
 
     def addProjectMember(self, project_id, account_id):
         con = self.getConnection()
+        self.ensureProjectMemberTable(con)
+
         con.execute("""
             INSERT OR IGNORE INTO ProjectMember (project_id, account_id)
             VALUES (?, ?)
@@ -841,6 +849,8 @@ class Database:
 
     def removeProjectMember(self, project_id, account_id):
         con = self.getConnection()
+        self.ensureProjectMemberTable(con)
+
         con.execute("""
             DELETE FROM ProjectMember
             WHERE project_id = ? AND account_id = ?
@@ -856,3 +866,16 @@ class Database:
             project for project in projects
             if self.isProjectMember(project[0], account_id)
         ]
+
+    def ensureProjectMemberTable(self, con):
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS ProjectMember (
+                project_id INTEGER NOT NULL,
+                account_id INTEGER NOT NULL,
+                PRIMARY KEY (project_id, account_id),
+                FOREIGN KEY (project_id)
+                    REFERENCES Project(id) ON DELETE CASCADE,
+                FOREIGN KEY (account_id)
+                    REFERENCES Account(id) ON DELETE CASCADE
+            )
+        """)
