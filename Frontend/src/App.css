@@ -222,6 +222,9 @@ body {
   box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
 
   transition: 0.2s;
+  display: flex;
+  flex-direction: column;
+
 }
 
 .project-card:hover {
@@ -238,7 +241,7 @@ body {
 }
 
 .project-card p {
-  margin: 10px 0;
+  margin: 5px 0;
 
   font-size: 14px;
   line-height: 1.5;
@@ -252,7 +255,11 @@ body {
 
 .project-card > .action-button {
   display: block;
-  margin: 20px auto 0;
+  margin: auto auto 0;
+  align-self: center;
+}
+.project-card > p:last-of-type {
+    margin-bottom: 12px;
 }
 
 
@@ -1634,11 +1641,6 @@ body {
 }
 
 
-/* ---------- VIEW PROJECT BUTTON ---------- */
-
-.project-card > .action-button {
-  margin-top: 12px;
-}
 
 /* ---------- PROJECT TABS ---------- */
 
