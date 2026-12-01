@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 const CATEGORIES = ["Materials", "Labour", "Equipment", "Travel", "Other"];
@@ -40,8 +39,8 @@ function ProjectOverview({ project, tasks, user, onOpenTasks, onOpenCosts }) {
     const headers = { "X-User-Role": user.role };
 
     async function getJSON(path) {
-    const response = await fetch(path, { headers });
-    const data = await response.json();
+      const response = await fetch(path, { headers });
+      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load costs.");

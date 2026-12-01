@@ -1,13 +1,13 @@
-
 import { useEffect, useState } from "react";
 import TaskForm from "./TaskForm";
 import TaskCard from "./TaskCard";
 import ProjectCosts from "./ProjectCosts";
 import ProjectDashboard from "./ProjectDashboard";
 import ProjectOverview from "./ProjectOverview";
+import { can, authHeaders } from "./permissions";
 
 // Roles allowed to create, edit, and manage tasks.
-const TASK_MANAGER_ROLES = ["Admin", "PM", "Project Manager", "Supervisor"];
+// TASK_MANAGER_ROLES is intentionally not used; see permissions.js.
 
 function ProjectDetail({ project, user, onBack }) {
   const [tasks, setTasks] = useState([]);
@@ -23,7 +23,6 @@ function ProjectDetail({ project, user, onBack }) {
   const [filterStatus, setFilterStatus] = useState([]);
   const [filterUsers, setFilterUsers] = useState([]);
   const [userSearch, setUserSearch] = useState("");
-  const canManage = TASK_MANAGER_ROLES.includes(user.role);
 
   // ---------- FETCH PROJECT TASKS ----------
 
@@ -38,9 +37,7 @@ function ProjectDetail({ project, user, onBack }) {
     setActiveTab("overview");
 
     fetch(`/api/projects/${project.id}/tasks`, {
-      headers: {
-        "X-User-Role": user.role,
-      },
+      headers: authHeaders(user),
     })
       .then((response) =>
         response.json().then((data) => ({
@@ -355,25 +352,23 @@ function ProjectDetail({ project, user, onBack }) {
 
             <h2>Tasks</h2>
 
-            {canManage && (
-              <button
-                type="button"
-                className={
-                  showForm
-                    ? "action-button secondary"
-                    : "action-button"
-                }
-                onClick={toggleForm}
-              >
-                {showForm ? "Cancel" : "+ Create Task"}
-              </button>
-            )}
+            <button
+              type="button"
+              className={
+                showForm
+                  ? "action-button secondary"
+                  : "action-button"
+              }
+              onClick={toggleForm}
+            >
+              {showForm ? "Cancel" : "+ Create Task"}
+            </button>
 
           </div>
 
           {/* ---------- CREATE TASK ---------- */}
 
-          {showForm && canManage && (
+          {showForm && (
             <TaskForm
               project={project}
               user={user}
@@ -610,7 +605,6 @@ function ProjectDetail({ project, user, onBack }) {
                   key={task.id}
                   task={task}
                   user={user}
-                  canManage={canManage}
                   onTaskUpdated={handleTaskUpdated}
                   onTaskDeleted={handleTaskDeleted}
 

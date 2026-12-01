@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 const CATEGORIES = ["Labour", "Materials", "Equipment", "Travel", "Other"];

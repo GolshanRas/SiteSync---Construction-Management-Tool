@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ProjectDetail from "./ProjectDetail";
+import { authHeaders } from "./permissions";
 
 function ManageProjects({ user}) {
   const [projects, setProjects] = useState([]);
@@ -10,9 +11,7 @@ function ManageProjects({ user}) {
     try {
       const response = await fetch("/api/projects", {
         method: "GET",
-        headers: {
-          "X-User-Role": user.role,
-        },
+        headers: authHeaders(user),
       });
 
       const data = await response.json();
