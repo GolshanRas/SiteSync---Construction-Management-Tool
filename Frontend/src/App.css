@@ -2919,22 +2919,3 @@ body {
     flex-wrap: wrap;
   }
 }
-
-/* ---------- DELETE TASK BUTTON ---------- */
-
-.project-form .form-actions .delete-task-btn {
-  margin-left: auto;
-  background: #dc2626;
-  border-color: #dc2626;
-  color: white;
-}
-
-.project-form .form-actions .delete-task-btn:hover {
-  background: #b91c1c;
-  border-color: #b91c1c;
-}
-
-.create-account-form,
-.submit-request-form {
-  margin: 0 auto 24px;
-}

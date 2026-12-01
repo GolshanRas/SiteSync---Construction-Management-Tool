@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { authHeaders } from "./permissions";
 
 const CATEGORIES = ["Materials", "Labour", "Equipment", "Travel", "Other"];
 
@@ -37,7 +38,7 @@ function ProjectOverview({ project, tasks, user, onOpenTasks, onOpenCosts }) {
     setCosts(null);
     setPlanned({});
 
-    const headers = { "X-User-Role": user.role };
+    const headers = authHeaders(user);
 
     async function getJSON(path) {
     const response = await fetch(path, { headers });
@@ -69,7 +70,7 @@ function ProjectOverview({ project, tasks, user, onOpenTasks, onOpenCosts }) {
     return () => {
       active = false;
     };
-  }, [project.id, user.role]);
+  }, [project.id, user.id, user.role]);
 
   // TASK STATISTICS
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { authHeaders } from "./permissions";
 
 function RoleManagement({user}) {
   const [accounts, setAccounts] = useState([]);
@@ -13,10 +14,7 @@ function RoleManagement({user}) {
   const fetchAccounts = useCallback(async () => {
     const response = await fetch("/api/accounts", {
       method: "GET",
-      headers: {
-        "X-User-Role": user.role,
-        "X-User-Id": String(user.id),
-      },
+      headers: authHeaders(user),
     });
 
     const data = await response.json();
@@ -76,8 +74,7 @@ function RoleManagement({user}) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-User-Role": user.role,
-          "X-User-Id": String(user.id),
+          ...authHeaders(user),
         },
         body: JSON.stringify({ firstname, lastname, role, password }),
       });
@@ -115,8 +112,8 @@ function RoleManagement({user}) {
 
           headers: {
             "Content-Type": "application/json",
-            "X-User-Role": user.role,
-            "X-User-Id": String(user.id),          },
+            ...authHeaders(user),
+          },
 
           body: JSON.stringify({
             role: newRole,
