@@ -3061,3 +3061,22 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- DELETE TASK BUTTON ---------- */
+
+.project-form .form-actions .delete-task-button {
+  margin-left: auto;
+  background: #dc2626;
+  color: white;
+  border: 1px solid #dc2626;
+}
+
+.project-form .form-actions .delete-task-button:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.project-form .form-actions .delete-task-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

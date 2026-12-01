@@ -6,7 +6,7 @@ import { authHeaders } from "./permissions";
 //   - editing a task:  pass `task`
 function TaskForm({ project, task, user, onSaved, onCancel, onTaskDeleted}) {
   const isEdit = Boolean(task);
-
+  const projectId = project?.id ?? task?.project_id;
   const [name, setName] = useState(task ? task.name : "");
   const [description, setDescription] = useState(task ? task.description : "");
   const [deadline, setDeadline] = useState(task ? task.deadline : "");
@@ -33,8 +33,8 @@ function TaskForm({ project, task, user, onSaved, onCancel, onTaskDeleted}) {
   useEffect(() => {
     let ignore = false;
 
-    fetch("/api/assignees", {
-        headers: authHeaders(user),
+    fetch(`/api/projects/${projectId}/members`, {
+      headers: authHeaders(user),
     })
       .then((response) =>
         response.json().then((data) => ({ ok: response.ok, data }))
@@ -62,7 +62,7 @@ function TaskForm({ project, task, user, onSaved, onCancel, onTaskDeleted}) {
     return () => {
       ignore = true;
     };
-  }, [user.id, user.role]);
+  }, [projectId, user.id, user.role]);
 
   const workers = people.filter((person) => person.role === "Worker");
   const supervisors = people.filter((person) => person.role === "Supervisor");
@@ -334,7 +334,7 @@ function TaskForm({ project, task, user, onSaved, onCancel, onTaskDeleted}) {
           {isEdit && (
             <button
               type="button"
-              className="delete-task-btn"
+              className="delete-task-button"
               onClick={() => {
                 setMessage("");
                 setConfirmDelete(true);

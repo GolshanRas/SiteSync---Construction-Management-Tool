@@ -25,6 +25,8 @@ function ProjectDetail({ project, user, onBack }) {
   const [filterStatus, setFilterStatus] = useState([]);
   const [filterUsers, setFilterUsers] = useState([]);
   const [userSearch, setUserSearch] = useState("");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletingProject, setDeletingProject] = useState(false);
   // const canManage = TASK_MANAGER_ROLES.includes(user.role);
   const canManage = can(user.role, "manage_tasks");
   const canDeleteProject = can(user.role, "delete_project");
@@ -83,9 +85,13 @@ function ProjectDetail({ project, user, onBack }) {
 
   // ---------- TASK MANAGEMENT ----------
 
-  const toggleForm = () => {
+  const openForm = () => {
     setNotice("");
-    setShowForm((open) => !open);
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
   };
 
   const handleCreated = (task) => {
@@ -234,9 +240,10 @@ function ProjectDetail({ project, user, onBack }) {
 
 
   const handleDeleteProject = async () => {
-    if (!window.confirm(`Are you sure you want to delete "${project.name}"?`)) {
-      return;
-    }
+    if (deletingProject) return;
+
+    setDeletingProject(true);
+    setMessage("");
 
     try {
       const response = await fetch(
@@ -252,9 +259,14 @@ function ProjectDetail({ project, user, onBack }) {
         throw new Error(data.message || "Could not delete project.");
       }
 
+      setShowDeleteModal(false);
       onBack();
+
     } catch (error) {
       setMessage(error.message);
+      setShowDeleteModal(false);
+    } finally {
+      setDeletingProject(false);
     }
   };
 
@@ -278,7 +290,7 @@ function ProjectDetail({ project, user, onBack }) {
         <button
           type="button"
           className="delete-project-button"
-          onClick={handleDeleteProject}
+          onClick={() => setShowDeleteModal(true)}
         >
           Delete Project
         </button>
@@ -430,7 +442,7 @@ function ProjectDetail({ project, user, onBack }) {
                     ? "action-button secondary"
                     : "action-button"
                 }
-                onClick={toggleForm}
+                onClick={showForm ? closeForm : openForm}
               >
                 {showForm ? "Cancel" : "+ Create Task"}
               </button>
@@ -445,7 +457,7 @@ function ProjectDetail({ project, user, onBack }) {
               project={project}
               user={user}
               onSaved={handleCreated}
-              onCancel={toggleForm}
+              onCancel={closeForm}
             />
           )}
 
@@ -717,6 +729,54 @@ function ProjectDetail({ project, user, onBack }) {
           project={project}
           user={user}
         />
+      )}
+
+    {/* ---------- DELETE PROJECT CONFIRMATION ---------- */}
+
+      {showDeleteModal && canDeleteProject && (
+        <div className="delete-modal-overlay">
+          <div
+            className="delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-project-title"
+          >
+
+            <h2 id="delete-project-title">Delete Project</h2>
+
+            <p>
+              Are you sure you want to delete{" "}
+              <strong>{project.name}</strong>?
+            </p>
+
+            <p>
+              This will permanently delete the project and all
+              associated tasks, members, costs, and requests.
+              This action cannot be undone.
+            </p>
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="action-button secondary"
+                onClick={() => setShowDeleteModal(false)}
+                disabled={deletingProject}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-account-btn"
+                onClick={handleDeleteProject}
+                disabled={deletingProject}
+              >
+                {deletingProject ? "Deleting..." : "Delete Project"}
+              </button>
+            </div>
+
+          </div>
+        </div>
       )}
     </div>
   );
