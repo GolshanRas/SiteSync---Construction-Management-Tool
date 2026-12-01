@@ -191,7 +191,7 @@ function RoleManagement({user}) {
         </div>
       )}
 
-      <form onSubmit={createAccount} className="project-form create-account-form">
+      <form onSubmit={createAccount} className="project-form centered-form">
         <h2>Create Account</h2>
         <label htmlFor="account-firstname">First Name</label>
         <input

@@ -281,12 +281,12 @@ body {
 .request-actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
 .request-heading {
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .request-heading h3 {
@@ -295,8 +295,15 @@ body {
 
 .request-actions {
   margin-top: 16px;
+  flex-wrap: nowrap;
 }
 
+.request-actions button {
+  flex: 1;
+  padding: 10px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
 
 /* ---------- SUCCESS/ERROR MESSAGES ---------- */
 
@@ -3079,4 +3086,11 @@ body {
 .project-form .form-actions .delete-task-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Center request and account creation forms */
+.project-form.centered-form {
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 24px;
 }

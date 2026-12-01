@@ -216,7 +216,7 @@ function Requests({ user }) {
         <p>No projects are available for requests.</p>
       ) : (
         <>
-          <form onSubmit={submitRequest} className="project-form submit-request-form">
+          <form onSubmit={submitRequest} className="project-form centered-form">
             <h2>Submit a request</h2>
 
             <label htmlFor="request-project">Project</label>

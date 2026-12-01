@@ -48,6 +48,8 @@ function ProjectCosts({ project, user }) {
   // Expense editing
   const [editingExpense, setEditingExpense] = useState(null);
   const [form, setForm] = useState(blankExpense);
+  const [expenseToDelete, setExpenseToDelete] = useState(null);
+  const [deletingExpense, setDeletingExpense] = useState(false);
 
   const request = useCallback(
     async (path, options = {}) => {
@@ -274,28 +276,26 @@ function ProjectCosts({ project, user }) {
   };
 
   // Delete an expense
-  const deleteExpense = async (expense) => {
-    if (
-      !window.confirm(
-        `Delete expense ${expense.description || `#${expense.id}`}?`
-      )
-    ) {
-      return;
-    }
+  const deleteExpense = async () => {
+    if (!expenseToDelete || deletingExpense) return;
 
+    setDeletingExpense(true);
     setError("");
     setNotice("");
 
     try {
       await request(
-        `/api/projects/${project.id}/expenses/${expense.id}`,
+        `/api/projects/${project.id}/expenses/${expenseToDelete.id}`,
         { method: "DELETE" }
       );
 
+      setExpenseToDelete(null);
       await refresh();
       setNotice("Expense deleted successfully.");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setDeletingExpense(false);
     }
   };
 
@@ -681,7 +681,10 @@ function ProjectCosts({ project, user }) {
 
                           <button
                             type="button"
-                            onClick={() => deleteExpense(expense)}
+                            onClick={() => {
+                              setError("");
+                              setExpenseToDelete(expense);
+                            }}
                           >
                             Delete
                           </button>
@@ -693,6 +696,57 @@ function ProjectCosts({ project, user }) {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {expenseToDelete && (
+        <div className="delete-modal-overlay">
+          <div
+            className="delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete Expense"
+          >
+            <h2>Delete Expense</h2>
+
+            <p>
+              Are you sure you want to delete{" "}
+              <strong>
+                {expenseToDelete.description || `Expense #${expenseToDelete.id}`}
+              </strong>
+              ?
+            </p>
+
+            <p>
+              Amount: <strong>{money(expenseToDelete.amount_cents)}</strong>
+            </p>
+
+            <p>This action cannot be undone.</p>
+
+            {error && (
+              <div className="message-error">{error}</div>
+            )}
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="action-button secondary"
+                onClick={() => setExpenseToDelete(null)}
+                disabled={deletingExpense}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-account-btn"
+                onClick={deleteExpense}
+                disabled={deletingExpense}
+              >
+                {deletingExpense ? "Deleting..." : "Delete Expense"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>
