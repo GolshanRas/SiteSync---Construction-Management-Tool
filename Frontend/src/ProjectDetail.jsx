@@ -33,6 +33,12 @@ function ProjectDetail({ project, user, onBack }) {
   const canViewDashboard = can(user.role, "view_dashboard");
   const canViewMembers = can(user.role, "view_members");
 
+  useEffect(() => {
+    if (activeTab === "costs" && !canViewCosts) {
+      setActiveTab("tasks");
+    }
+  }, [activeTab, canViewCosts]);
+
   // ---------- FETCH PROJECT TASKS ----------
 
   useEffect(() => {
@@ -347,7 +353,9 @@ function ProjectDetail({ project, user, onBack }) {
             tasks={tasks}
             user={user}
             onOpenTasks={() => setActiveTab("tasks")}
-            onOpenCosts={() => setActiveTab("costs")}
+            onOpenCosts={() => {
+              if (canViewCosts) setActiveTab("costs");
+            }}
           />
         )
       )}
