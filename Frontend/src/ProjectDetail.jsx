@@ -27,6 +27,12 @@ function ProjectDetail({ project, user, onBack }) {
   const [filterUsers, setFilterUsers] = useState([]);
   const [userSearch, setUserSearch] = useState("");
 
+  const canManage = can(user.role, "manage_tasks");
+  const canViewOverview = can(user.role, "view_overview");
+  const canViewCosts = can(user.role, "view_costs");
+  const canViewDashboard = can(user.role, "view_dashboard");
+  const canViewMembers = can(user.role, "view_members");
+
   // ---------- FETCH PROJECT TASKS ----------
 
   useEffect(() => {
@@ -225,12 +231,6 @@ function ProjectDetail({ project, user, onBack }) {
     });
 
   // ---------- RENDER ----------
-
-  const canManage = can(user.role, "manage_tasks");
-  const canViewOverview = can(user.role, "view_overview");
-  const canViewCosts = can(user.role, "view_costs");
-  const canViewDashboard = can(user.role, "view_dashboard");
-  const canViewMembers = can(user.role, "view_members");
 
   return (
     <div className="page">
