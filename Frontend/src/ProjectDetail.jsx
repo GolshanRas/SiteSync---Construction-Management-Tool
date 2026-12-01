@@ -240,7 +240,7 @@ function ProjectDetail({ project, user, onBack }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/projects/${project.id}`,
+        `/api/projects/${project.id}`,
         {
           method: "DELETE",
           headers: authHeaders(user),

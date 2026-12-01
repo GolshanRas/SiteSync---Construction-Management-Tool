@@ -262,6 +262,7 @@ def get_projects():
         })
 
     return jsonify(project_list)
+
 @app.route("/api/projects/<int:project_id>", methods=["DELETE"])
 def delete_project(project_id):
     role = request.headers.get("X-User-Role")
@@ -274,12 +275,20 @@ def delete_project(project_id):
     try:
         cursor = con.cursor()
 
+        # Delete tasks belonging to this project
+        cursor.execute(
+            "DELETE FROM Task WHERE project_id = ?",
+            (project_id,)
+        )
+
+        # Delete the project
         cursor.execute(
             "DELETE FROM Project WHERE id = ?",
             (project_id,)
         )
 
         if cursor.rowcount == 0:
+            con.rollback()
             return jsonify({"message": "Project not found"}), 404
 
         con.commit()
@@ -290,6 +299,7 @@ def delete_project(project_id):
 
     except Exception as error:
         con.rollback()
+        print("DELETE PROJECT ERROR:", repr(error))
         return jsonify({"message": str(error)}), 500
 
     finally:

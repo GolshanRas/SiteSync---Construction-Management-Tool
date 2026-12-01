@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { can, authHeaders } from "./permissions";
 
-const API = "http://localhost:5000";
 
 export default function ProjectMembers({ project, user }) {
   const canManage = can(user.role, "manage_members");
@@ -16,8 +15,7 @@ export default function ProjectMembers({ project, user }) {
   const [saving, setSaving] = useState(false);
 
   async function api(path, options = {}) {
-    const response = await fetch(`${API}${path}`, {
-      ...options,
+  const response = await fetch(path, {      ...options,
       headers: {
         ...authHeaders(user),
         "Content-Type": "application/json",
@@ -134,7 +132,7 @@ export default function ProjectMembers({ project, user }) {
   );
 
   return (
-    <section className="cost-section">
+    <section className="cost-section project-members">
       <div className="section-header">
         <div>
           <h2>Project Members</h2>

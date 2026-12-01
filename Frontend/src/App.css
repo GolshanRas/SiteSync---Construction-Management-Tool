@@ -2919,3 +2919,145 @@ body {
     flex-wrap: wrap;
   }
 }
+/* ---------- ADD PROJECT MEMBER ---------- */
+
+.member-add-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.member-add-row select {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.member-add-row .action-button {
+  height: 42px;
+  padding: 0 18px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .member-add-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .member-add-row select,
+  .member-add-row .action-button {
+    width: 100%;
+  }
+}
+
+/* ---------- PROJECT HEADER ACTIONS ---------- */
+
+.project-header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.delete-project-button {
+  background: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.delete-project-button:hover {
+  background: #b91c1c;
+}
+
+/* ---------- PROJECT MEMBERS LAYOUT ---------- */
+
+.project-members .gantt-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.project-members .cost-panel {
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.project-members .cost-panel .section-header {
+  margin: 0 0 18px;
+}
+
+.project-members .cost-panel h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #172033;
+}
+
+.project-members .section-header p {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.project-members .section-header > span {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.project-members .member-add-row {
+  margin-top: 0;
+}
+
+.project-members .cost-panel > p {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.project-members .cost-actions button {
+  padding: 7px 14px;
+  background: white;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.project-members .cost-actions button:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+.project-members button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .project-members .gantt-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .project-members .gantt-summary {
+    grid-template-columns: 1fr;
+  }
+}
