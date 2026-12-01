@@ -4,6 +4,7 @@ import TaskCard from "./TaskCard";
 import ProjectCosts from "./ProjectCosts";
 import ProjectDashboard from "./ProjectDashboard";
 import ProjectOverview from "./ProjectOverview";
+import ProjectMembers from "./ProjectMembers";
 import { can, authHeaders } from "./permissions";
 
 // Roles allowed to create, edit, and manage tasks.
@@ -15,7 +16,9 @@ function ProjectDetail({ project, user, onBack }) {
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState(
+    can(user.role, "view_overview") ? "overview" : "tasks"
+  );
   const [showFilters, setShowFilters] = useState(false);
   const [sortBy, setSortBy] = useState("deadline");
   const [sortDirection, setSortDirection] = useState("asc");
@@ -34,7 +37,7 @@ function ProjectDetail({ project, user, onBack }) {
     setTasks([]);
     setNotice("");
     setShowForm(false);
-    setActiveTab("overview");
+    setActiveTab(canViewOverview ? "overview" : "tasks");
 
     fetch(`/api/projects/${project.id}/tasks`, {
       headers: authHeaders(user),
@@ -68,7 +71,7 @@ function ProjectDetail({ project, user, onBack }) {
     return () => {
       ignore = true;
     };
-  }, [project.id, user.role]);
+  }, [project.id, user.id, user.role, canViewOverview]);
 
   // ---------- TASK MANAGEMENT ----------
 
@@ -223,6 +226,12 @@ function ProjectDetail({ project, user, onBack }) {
 
   // ---------- RENDER ----------
 
+  const canManage = can(user.role, "manage_tasks");
+  const canViewOverview = can(user.role, "view_overview");
+  const canViewCosts = can(user.role, "view_costs");
+  const canViewDashboard = can(user.role, "view_dashboard");
+  const canViewMembers = can(user.role, "view_members");
+
   return (
     <div className="page">
 
@@ -278,58 +287,58 @@ function ProjectDetail({ project, user, onBack }) {
 
       <div className="project-tabs">
 
-        <button
-          type="button"
-          className={
-            activeTab === "overview"
-              ? "project-tab active"
-              : "project-tab"
-          }
-          onClick={() => setActiveTab("overview")}
-        >
-          Overview
-        </button>
+        {canViewOverview && (
+          <button
+            type="button"
+            className={activeTab === "overview" ? "project-tab active" : "project-tab"}
+            onClick={() => setActiveTab("overview")}
+          >
+            Overview
+          </button>
+        )}
 
         <button
           type="button"
-          className={
-            activeTab === "tasks"
-              ? "project-tab active"
-              : "project-tab"
-          }
+          className={activeTab === "tasks" ? "project-tab active" : "project-tab"}
           onClick={() => setActiveTab("tasks")}
         >
           Tasks
         </button>
 
-        <button
-          type="button"
-          className={
-            activeTab === "costs"
-              ? "project-tab active"
-              : "project-tab"
-          }
-          onClick={() => setActiveTab("costs")}
-        >
-          Costs
-        </button>
+        {canViewCosts && (
+          <button
+            type="button"
+            className={activeTab === "costs" ? "project-tab active" : "project-tab"}
+            onClick={() => setActiveTab("costs")}
+          >
+            Costs
+          </button>
+        )}
 
-        <button
-          type="button"
-          className={
-            activeTab === "dashboard"
-              ? "project-tab active"
-              : "project-tab"
-          }
-          onClick={() => setActiveTab("dashboard")}
-        >
-          Dashboard
-        </button>
+        {canViewDashboard && (
+          <button
+            type="button"
+            className={activeTab === "dashboard" ? "project-tab active" : "project-tab"}
+            onClick={() => setActiveTab("dashboard")}
+          >
+            Dashboard
+          </button>
+        )}
+
+        {canViewMembers && (
+          <button
+            type="button"
+            className={activeTab === "members" ? "project-tab active" : "project-tab"}
+            onClick={() => setActiveTab("members")}
+          >
+            Members
+          </button>
+        )}
 
       </div>
 
       {/* ---------- OVERVIEW TAB ---------- */}
-      {activeTab === "overview" && (
+      {activeTab === "overview" && canViewOverview && (
         loading ? (
           <p>Loading project overview...</p>
         ) : (
@@ -619,7 +628,7 @@ function ProjectDetail({ project, user, onBack }) {
 
       {/* ---------- COSTS TAB ---------- */}
 
-      {activeTab === "costs" && (
+      {activeTab === "costs" && canViewCosts && (
         <ProjectCosts
           project={project}
           user={user}
@@ -629,12 +638,18 @@ function ProjectDetail({ project, user, onBack }) {
 
       {/* ---------- DASHBOARD TAB ---------- */}
 
-      {activeTab === "dashboard" && (
+      {activeTab === "dashboard" && canViewDashboard && (
         loading ? (
           <p>Loading dashboard...</p>
         ) : (
           <ProjectDashboard tasks={tasks} />
         )
+      )}
+
+      {/* ---------- MEMBERS TAB ---------- */}
+
+      {activeTab === "members" && canViewMembers && (
+        <ProjectMembers project={project} user={user} />
       )}
     </div>
   );

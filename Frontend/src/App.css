@@ -2936,3 +2936,29 @@ body {
 .submit-request-form {
   margin: 0 auto 24px;
 }
+
+/* ---------- RESTORE PROJECT MEMBERS ---------- */
+
+.member-add-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.member-add-row select {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .member-add-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
