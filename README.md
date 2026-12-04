@@ -53,6 +53,7 @@ The frontend communicates with the Flask backend running on port 8000 through a 
 ## How to Use
 
 When opening the application, users are initially directed to the login page, where users can log in using their existing credentials. Only an Administrator role can sign up new users and provide them with their automatically generated user ID.
+![login test accounts with different roles](image.png)
 
 After successfully logging in, users are directed to the homepage, which provides an overview of the system, including project statistics, recent projects and shortcuts to relevant features. The navigation bar allows users to access different pages based on their assigned role.
 
